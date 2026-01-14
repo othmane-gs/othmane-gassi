@@ -1,0 +1,16 @@
+[
+  {
+    "commande_id": "c1",
+    "produit_id": 1,
+    "quantite": 10,
+    "prix_unitaire": 549.00,
+    "sous_total": 5490.00
+  },
+  {
+    "commande_id": "c2",
+    "produit_id": 2,
+    "quantite": 15,
+    "prix_unitaire": 850.03,
+    "sous_total": 12750.50
+  }
+]

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utilisateurs - MyManager</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/crud.css">
+</head>
+<body>
+    <!-- Navbar (généré dynamiquement) -->
+    <div id="navbar-placeholder"></div>
+
+    <div class="container">
+        <!-- Sidebar (généré dynamiquement) -->
+        <div id="sidebar-placeholder"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2 data-i18n="usersTitle">Gestion des Utilisateurs</h2>
+                <p data-i18n="usersSubtitle">Créer, modifier et gérer les comptes utilisateurs</p>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="actions-bar">
+                <button class="btn btn-primary" onclick="ouvrirModalAjout()">
+                    <span data-i18n="addUser">➕ Ajouter un utilisateur</span>
+                </button>
+                <button class="btn btn-success" onclick="exporterCSV()">
+                    <span data-i18n="exportCSV">📄 Exporter CSV</span>
+                </button>
+            </div>
+
+            <!-- Filtres -->
+            <div class="filters-bar">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="filter-input" 
+                    placeholder="🔍 Rechercher par nom, username ou email..."
+                    onkeyup="appliquerFiltres()"
+                >
+                
+                <select id="roleFilter" class="filter-select" onchange="appliquerFiltres()">
+                    <option value="" data-i18n="allRoles">Tous les rôles</option>
+                    <option value="super_admin">Super Admin</option>
+                    <option value="admin">Admin</option>
+                    <option value="manager">Manager</option>
+                    <option value="agent">Agent</option>
+                </select>
+
+                <select id="statutFilter" class="filter-select" onchange="appliquerFiltres()">
+                    <option value="" data-i18n="allStatuses">Tous les statuts</option>
+                    <option value="true" data-i18n="active">Actifs</option>
+                    <option value="false" data-i18n="inactive">Inactifs</option>
+                </select>
+
+                <button class="btn btn-secondary" onclick="reinitialiserFiltres()">
+                    <span data-i18n="reset">🔄 Réinitialiser</span>
+                </button>
+            </div>
+
+            <!-- Tableau -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="id">ID</th>
+                            <th data-i18n="username">Username</th>
+                            <th data-i18n="name">Nom</th>
+                            <th data-i18n="email">Email</th>
+                            <th data-i18n="role">Rôle</th>
+                            <th data-i18n="status">Statut</th>
+                            <th data-i18n="createdDate">Date création</th>
+                            <th data-i18n="actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="utilisateursTableBody">
+                        <!-- Données chargées dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <!-- Boutons de pagination générés dynamiquement -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Ajouter/Modifier -->
+    <div id="modalUtilisateur" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fermerModal()">&times;</span>
+            <h2 id="modalTitle" data-i18n="addUser">Ajouter un utilisateur</h2>
+            
+            <form id="formUtilisateur" onsubmit="soumettreFormulaire(event)">
+                <input type="hidden" id="utilisateurId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username" data-i18n="username">Username *</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password" data-i18n="password">Mot de passe *</label>
+                        <input type="password" id="password" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nom" data-i18n="fullName">Nom complet *</label>
+                    <input type="text" id="nom" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" data-i18n="email">Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="role" data-i18n="role">Rôle *</label>
+                    <select id="role" required>
+                        <option value="agent">Agent (Lecture seule)</option>
+                        <option value="manager">Manager (Gestion produits/commandes)</option>
+                        <option value="admin">Admin (Accès complet)</option>
+                        <option value="super_admin">Super Admin (Tout)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="statut" checked>
+                        <span data-i18n="active">Utilisateur actif</span>
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fermerModal()">
+                        <span data-i18n="cancel">Annuler</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <span data-i18n="save">Enregistrer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts - ORDRE CRITIQUE -->
+    <script>
+        // Charger les scripts dans le bon ordre
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.body.appendChild(script);
+            });
+        }
+
+        // Charger tous les scripts dans l'ordre
+        (async function() {
+            try {
+                await loadScript('../js/i18n.js');
+                await loadScript('../js/storage.js');
+                await loadScript('../js/permissions.js');
+                await loadScript('../js/layout.js');
+                await loadScript('../js/api.js');
+                await loadScript('../js/crud.js');
+                await loadScript('../js/utilisateurs.js');
+                
+                // Une fois tous les scripts chargés
+                initialiserLayout('utilisateurs');
+            } catch (error) {
+                console.error('Erreur de chargement des scripts:', error);
+            }
+        })();
+    </script>
+</body>
+</html>

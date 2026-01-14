@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MyManager</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navbar (généré dynamiquement) -->
+    <div id="navbar-placeholder"></div>
+
+    <div class="container">
+        <!-- Sidebar (généré dynamiquement) -->
+        <div id="sidebar-placeholder"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2 data-i18n="dashboardTitle">Tableau de Bord</h2>
+                <p data-i18n="dashboardSubtitle">Vue d'ensemble de votre gestion de stock</p>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card" style="border-left: 4px solid #007bff;">
+                    <div class="kpi-icon">📦</div>
+                    <div class="kpi-content">
+                        <h3 data-i18n="totalProducts">Total Produits</h3>
+                        <p class="kpi-value" id="totalProduits">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card" style="border-left: 4px solid #28a745;">
+                    <div class="kpi-icon">✅</div>
+                    <div class="kpi-content">
+                        <h3 data-i18n="productsInStock">Produits en Stock</h3>
+                        <p class="kpi-value" id="produitsEnStock">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card" style="border-left: 4px solid #dc3545;">
+                    <div class="kpi-icon">⚠️</div>
+                    <div class="kpi-content">
+                        <h3 data-i18n="lowStockAlerts">Alertes Stock Bas</h3>
+                        <p class="kpi-value" id="alertesStock">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card" style="border-left: 4px solid #ffc107;">
+                    <div class="kpi-icon">🏢</div>
+                    <div class="kpi-content">
+                        <h3 data-i18n="activeSuppliers">Fournisseurs Actifs</h3>
+                        <p class="kpi-value" id="fournisseursActifs">0</p>
+                    </div>
+                </div>
+
+                <div class="kpi-card" style="border-left: 4px solid #17a2b8;">
+                    <div class="kpi-icon">🏭</div>
+                    <div class="kpi-content">
+                        <h3 data-i18n="totalWarehouses">Entrepôts</h3>
+                        <p class="kpi-value" id="totalEntrepots">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3 data-i18n="productsByCategory">Produits par Catégorie</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3 data-i18n="stockByWarehouse">Stock par Entrepôt</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3 data-i18n="priceEvolution">Évolution des Prix</h3>
+                    <canvas id="lineChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3 data-i18n="orderStatus">Statut des Commandes</h3>
+                    <canvas id="doughnutChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3 data-i18n="topSuppliers">Top 5 Fournisseurs</h3>
+                    <canvas id="horizontalBarChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3 data-i18n="categoryDistribution">Répartition par Catégorie</h3>
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts - ORDRE CRITIQUE -->
+    <script>
+        // Charger les scripts dans le bon ordre
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.body.appendChild(script);
+            });
+        }
+
+        // Charger tous les scripts dans l'ordre
+        (async function() {
+            try {
+                await loadScript('../js/i18n.js');
+                await loadScript('../js/storage.js');
+                await loadScript('../js/permissions.js');
+                await loadScript('../js/layout.js');
+                await loadScript('../js/api.js');
+                await loadScript('../js/crud.js');
+                await loadScript('../js/dashboard.js');
+                
+                // Une fois tous les scripts chargés
+                initialiserLayout('dashboard');
+            } catch (error) {
+                console.error('Erreur de chargement des scripts:', error);
+            }
+        })();
+    </script>
+</body>
+</html>

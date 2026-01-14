@@ -1,0 +1,22 @@
+[
+  {
+    "produit_id": 1,
+    "entrepot_id": "e1",
+    "quantite": 50
+  },
+  {
+    "produit_id": 1,
+    "entrepot_id": "e2",
+    "quantite": 44
+  },
+  {
+    "produit_id": 2,
+    "entrepot_id": "e1",
+    "quantite": 30
+  },
+  {
+    "produit_id": 3,
+    "entrepot_id": "e3",
+    "quantite": 5
+  }
+]

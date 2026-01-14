@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fournisseurs - MyManager</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/crud.css">
+</head>
+<body>
+    <!-- Navbar (généré dynamiquement) -->
+    <div id="navbar-placeholder"></div>
+
+    <div class="container">
+        <!-- Sidebar (généré dynamiquement) -->
+        <div id="sidebar-placeholder"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2 data-i18n="suppliersTitle">Gestion des Fournisseurs</h2>
+                <p data-i18n="suppliersSubtitle">Créer, modifier, supprimer et consulter les fournisseurs</p>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="actions-bar">
+                <button class="btn btn-primary" onclick="ouvrirModalAjout()">
+                    <span data-i18n="addSupplier">➕ Ajouter un fournisseur</span>
+                </button>
+                <button class="btn btn-success" onclick="exporterCSV()">
+                    <span data-i18n="exportCSV">📄 Exporter CSV</span>
+                </button>
+            </div>
+
+            <!-- Filtres -->
+            <div class="filters-bar">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="filter-input" 
+                    placeholder="🔍 Rechercher par nom, email ou téléphone..."
+                    onkeyup="appliquerFiltres()"
+                >
+                
+                <select id="villeFilter" class="filter-select" onchange="appliquerFiltres()">
+                    <option value="" data-i18n="allCities">Toutes les villes</option>
+                </select>
+
+                <select id="statutFilter" class="filter-select" onchange="appliquerFiltres()">
+                    <option value="" data-i18n="allStatuses">Tous les statuts</option>
+                    <option value="true" data-i18n="active">Actifs</option>
+                    <option value="false" data-i18n="inactive">Inactifs</option>
+                </select>
+                
+                <select id="triSelect" class="filter-select" onchange="appliquerTri()">
+                    <option value="nom-asc" data-i18n="sortAZ">Nom (A-Z)</option>
+                    <option value="nom-desc" data-i18n="sortZA">Nom (Z-A)</option>
+                    <option value="ville-asc">Ville (A-Z)</option>
+                    <option value="date-desc">Plus récents</option>
+                </select>
+
+                <button class="btn btn-secondary" onclick="reinitialiserFiltres()">
+                    <span data-i18n="reset">🔄 Réinitialiser</span>
+                </button>
+            </div>
+
+            <!-- Tableau -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="id">ID</th>
+                            <th data-i18n="name">Nom</th>
+                            <th data-i18n="email">Email</th>
+                            <th data-i18n="phone">Téléphone</th>
+                            <th data-i18n="city">Ville</th>
+                            <th data-i18n="country">Pays</th>
+                            <th data-i18n="status">Statut</th>
+                            <th data-i18n="actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fournisseursTableBody">
+                        <!-- Données chargées dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <!-- Boutons de pagination générés dynamiquement -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Ajouter/Modifier -->
+    <div id="modalFournisseur" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fermerModal()">&times;</span>
+            <h2 id="modalTitle">Ajouter un fournisseur</h2>
+            
+            <form id="formFournisseur" onsubmit="soumettreFormulaire(event)">
+                <input type="hidden" id="fournisseurId">
+                
+                <div class="form-group">
+                    <label for="nom" data-i18n="name">Nom du fournisseur *</label>
+                    <input type="text" id="nom" required placeholder="Ex: TechSupply">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email" data-i18n="email">Email *</label>
+                        <input type="email" id="email" required placeholder="contact@fournisseur.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="telephone" data-i18n="phone">Téléphone *</label>
+                        <input type="tel" id="telephone" required placeholder="+212 6XX-XXXXXX">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="adresse" data-i18n="address">Adresse *</label>
+                    <input type="text" id="adresse" required placeholder="Rue, numéro...">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ville" data-i18n="city">Ville *</label>
+                        <input type="text" id="ville" required placeholder="Casablanca">
+                    </div>
+                    <div class="form-group">
+                        <label for="pays" data-i18n="country">Pays *</label>
+                        <input type="text" id="pays" required placeholder="Maroc">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="statut" checked>
+                        <span data-i18n="active">Fournisseur actif</span>
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fermerModal()">
+                        <span data-i18n="cancel">Annuler</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <span data-i18n="save">Enregistrer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+<script src="../js/i18n.js"></script>
+<script src="../js/layout.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/permissions.js"></script>
+<script src="../js/crud.js"></script>
+<script src="../js/fournisseurs.js"></script>  <!-- PAS produits.js ! -->
+    
+    <script>
+        initialiserLayout('fournisseurs');
+    </script>
+</body>
+</html>

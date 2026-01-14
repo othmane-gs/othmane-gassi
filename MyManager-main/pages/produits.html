@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produits - MyManager</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/crud.css">
+</head>
+<body>
+    <!-- Navbar (généré dynamiquement) -->
+    <div id="navbar-placeholder"></div>
+
+    <div class="container">
+        <!-- Sidebar (généré dynamiquement) -->
+        <div id="sidebar-placeholder"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h2 data-i18n="productsTitle">Gestion des Produits</h2>
+                <p data-i18n="productsSubtitle">Créer, modifier, supprimer et consulter les produits</p>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="actions-bar">
+                <button class="btn btn-primary" onclick="ouvrirModalAjout()">
+                    <span data-i18n="addProduct">➕ Ajouter un produit</span>
+                </button>
+                <button class="btn btn-success" onclick="exporterCSV()">
+                    <span data-i18n="exportCSV">📄 Exporter CSV</span>
+                </button>
+            </div>
+
+            <!-- Filtres -->
+            <div class="filters-bar">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="filter-input" 
+                    data-i18n="searchPlaceholder"
+                    placeholder="🔍 Rechercher par nom ou SKU..."
+                    onkeyup="appliquerFiltres()"
+                >
+                
+                <select id="categorieFilter" class="filter-select" onchange="appliquerFiltres()">
+                    <option value="" data-i18n="allCategories">Toutes les catégories</option>
+                </select>
+                
+                <select id="triSelect" class="filter-select" onchange="appliquerTri()">
+                    <option value="nom-asc" data-i18n="sortAZ">Nom (A-Z)</option>
+                    <option value="nom-desc" data-i18n="sortZA">Nom (Z-A)</option>
+                    <option value="price-asc" data-i18n="sortPriceAsc">Prix (croissant)</option>
+                    <option value="price-desc" data-i18n="sortPriceDesc">Prix (décroissant)</option>
+                </select>
+
+                <button class="btn btn-secondary" onclick="reinitialiserFiltres()">
+                    <span data-i18n="reset">🔄 Réinitialiser</span>
+                </button>
+            </div>
+
+            <!-- Tableau -->
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="id">ID</th>
+                            <th data-i18n="image">Image</th>
+                            <th data-i18n="name">Nom</th>
+                            <th data-i18n="sku">SKU</th>
+                            <th data-i18n="category">Catégorie</th>
+                            <th data-i18n="price">Prix (DH)</th>
+                            <th data-i18n="alertThreshold">Seuil Alerte</th>
+                            <th data-i18n="status">Statut</th>
+                            <th data-i18n="actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="produitsTableBody">
+                        <!-- Données chargées dynamiquement -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <!-- Boutons de pagination générés dynamiquement -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Ajouter/Modifier -->
+    <div id="modalProduit" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fermerModal()">&times;</span>
+            <h2 id="modalTitle">Ajouter un produit</h2>
+            
+            <form id="formProduit" onsubmit="soumettreFormulaire(event)">
+                <input type="hidden" id="produitId">
+                
+                <div class="form-group">
+                    <label for="nom" data-i18n="name">Nom du produit *</label>
+                    <input type="text" id="nom" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="SKU" data-i18n="sku">SKU *</label>
+                        <input type="text" id="SKU" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price" data-i18n="price">Prix (DH) *</label>
+                        <input type="number" id="price" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categorieId" data-i18n="category">Catégorie *</label>
+                        <select id="categorieId" required>
+                            <option value="">Sélectionner...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="seuil_alerte" data-i18n="alertThreshold">Seuil d'alerte *</label>
+                        <input type="number" id="seuil_alerte" value="10" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="image_url">URL Image</label>
+                    <input type="url" id="image_url">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="statut" checked>
+                        <span data-i18n="active">Produit actif</span>
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fermerModal()">
+                        <span data-i18n="cancel">Annuler</span>
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <span data-i18n="save">Enregistrer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts - ORDRE CRITIQUE -->
+    <script>
+        // Charger les scripts dans le bon ordre
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.body.appendChild(script);
+            });
+        }
+
+        // Charger tous les scripts dans l'ordre
+        (async function() {
+            try {
+                await loadScript('../js/i18n.js');
+                await loadScript('../js/storage.js');
+                await loadScript('../js/permissions.js');
+                await loadScript('../js/layout.js');
+                await loadScript('../js/api.js');
+                await loadScript('../js/crud.js');
+                await loadScript('../js/produits.js');
+                
+                // Une fois tous les scripts chargés
+                initialiserLayout('produits');
+            } catch (error) {
+                console.error('Erreur de chargement des scripts:', error);
+            }
+        })();
+    </script>
+</body>
+</html>

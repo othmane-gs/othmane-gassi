@@ -1,0 +1,17 @@
+[
+  {
+    "produit_id": 1,
+    "fournisseur_id": 1,
+    "prix_unitaire": 549.00
+  },
+  {
+    "produit_id": 2,
+    "fournisseur_id": 1,
+    "prix_unitaire": 850.03
+  },
+  {
+    "produit_id": 3,
+    "fournisseur_id": 2,
+    "prix_unitaire": 1200.00
+  }
+]

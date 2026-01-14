@@ -1,0 +1,20 @@
+[
+  {
+    "id": "c1",
+    "numero_commande": "CMD-2025-001",
+    "fournisseur_id": 1,
+    "date_commande": "2025-12-20T10:00:00Z",
+    "date_livraison_prevue": "2025-12-27T10:00:00Z",
+    "total_commande": 5490.00,
+    "statut": "En attente"
+  },
+  {
+    "id": "c2",
+    "numero_commande": "CMD-2025-002",
+    "fournisseur_id": 2,
+    "date_commande": "2025-12-22T14:30:00Z",
+    "date_livraison_prevue": "2025-12-29T14:30:00Z",
+    "total_commande": 12750.50,
+    "statut": "Validée"
+  }
+]

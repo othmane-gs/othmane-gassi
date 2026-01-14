@@ -1,0 +1,29 @@
+[
+  {
+    "id": "e1",
+    "nom": "Entrepôt Casablanca",
+    "adresse": "Zone Industrielle Ain Sebaa",
+    "capacite_max": 10000,
+    "ville": "Casablanca",
+    "date_creation": "2025-01-01T00:00:00Z",
+    "statut": true
+  },
+  {
+    "id": "e2",
+    "nom": "Entrepôt Rabat",
+    "adresse": "Technopolis",
+    "capacite_max": 5000,
+    "ville": "Rabat",
+    "date_creation": "2025-01-15T00:00:00Z",
+    "statut": true
+  },
+  {
+    "id": "e3",
+    "nom": "Entrepôt Tanger",
+    "adresse": "Zone Franche",
+    "capacite_max": 7500,
+    "ville": "Tanger",
+    "date_creation": "2025-02-01T00:00:00Z",
+    "statut": true
+  }
+]
